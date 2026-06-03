@@ -1,6 +1,6 @@
 "use server";
 
-import pool from "@/lib/db";
+import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
 /* =========================
@@ -9,15 +9,7 @@ import { revalidatePath } from "next/cache";
 
 export async function getFoods() {
   try {
-    const result = await pool.query(
-      `
-      SELECT *
-      FROM foods
-      ORDER BY food_id
-      `
-    );
-
-    return result.rows;
+    return await prisma.foods.findMany({ orderBy: { food_id: "asc" } });
   } catch (error) {
     console.error(error);
     return [];
@@ -28,22 +20,12 @@ export async function getFoods() {
    SEARCH FOOD
 ========================= */
 
-export async function searchFoods(
-  searchTerm: string
-) {
+export async function searchFoods(searchTerm: string) {
   try {
-    const result = await pool.query(
-      `
-      SELECT *
-      FROM foods
-      WHERE LOWER(food_name)
-      LIKE LOWER($1)
-      ORDER BY food_id
-      `,
-      [`%${searchTerm}%`]
-    );
-
-    return result.rows;
+    return await prisma.foods.findMany({
+      where: { food_name: { contains: searchTerm, mode: "insensitive" } },
+      orderBy: { food_id: "asc" },
+    });
   } catch (error) {
     console.error(error);
     return [];
@@ -54,21 +36,12 @@ export async function searchFoods(
    FILTER BY CATEGORY
 ========================= */
 
-export async function filterFoods(
-  category: string
-) {
+export async function filterFoods(category: string) {
   try {
-    const result = await pool.query(
-      `
-      SELECT *
-      FROM foods
-      WHERE category = $1
-      ORDER BY food_id
-      `,
-      [category]
-    );
-
-    return result.rows;
+    return await prisma.foods.findMany({
+      where: { category },
+      orderBy: { food_id: "asc" },
+    });
   } catch (error) {
     console.error(error);
     return [];
@@ -81,15 +54,7 @@ export async function filterFoods(
 
 export async function sortLowToHigh() {
   try {
-    const result = await pool.query(
-      `
-      SELECT *
-      FROM foods
-      ORDER BY price ASC
-      `
-    );
-
-    return result.rows;
+    return await prisma.foods.findMany({ orderBy: { price: "asc" } });
   } catch (error) {
     console.error(error);
     return [];
@@ -102,15 +67,7 @@ export async function sortLowToHigh() {
 
 export async function sortHighToLow() {
   try {
-    const result = await pool.query(
-      `
-      SELECT *
-      FROM foods
-      ORDER BY price DESC
-      `
-    );
-
-    return result.rows;
+    return await prisma.foods.findMany({ orderBy: { price: "desc" } });
   } catch (error) {
     console.error(error);
     return [];
@@ -121,41 +78,16 @@ export async function sortHighToLow() {
    ADD FOOD
 ========================= */
 
-export async function addFood(
-  formData: FormData
-) {
+export async function addFood(formData: FormData) {
   try {
-    const food_name =
-      formData.get("food_name");
-
-    const price =
-      formData.get("price");
-
-    const description =
-      formData.get("description");
-
-    const category =
-      formData.get("category");
-
-    await pool.query(
-      `
-      INSERT INTO foods
-      (
-        food_name,
-        price,
-        description,
-        category
-      )
-      VALUES ($1,$2,$3,$4)
-      `,
-      [
-        food_name,
-        price,
-        description,
-        category,
-      ]
-    );
-
+    await prisma.foods.create({
+      data: {
+        food_name: formData.get("food_name") as string,
+        price: parseFloat(formData.get("price") as string),
+        description: formData.get("description") as string,
+        category: formData.get("category") as string,
+      },
+    });
     revalidatePath("/");
   } catch (error) {
     console.error(error);
@@ -166,18 +98,9 @@ export async function addFood(
    DELETE FOOD
 ========================= */
 
-export async function deleteFood(
-  food_id: number
-) {
+export async function deleteFood(food_id: number) {
   try {
-    await pool.query(
-      `
-      DELETE FROM foods
-      WHERE food_id = $1
-      `,
-      [food_id]
-    );
-
+    await prisma.foods.delete({ where: { food_id } });
     revalidatePath("/");
   } catch (error) {
     console.error(error);
@@ -188,20 +111,9 @@ export async function deleteFood(
    GET FOOD BY ID
 ========================= */
 
-export async function getFoodById(
-  food_id: number
-) {
+export async function getFoodById(food_id: number) {
   try {
-    const result = await pool.query(
-      `
-      SELECT *
-      FROM foods
-      WHERE food_id = $1
-      `,
-      [food_id]
-    );
-
-    return result.rows[0];
+    return await prisma.foods.findUnique({ where: { food_id } });
   } catch (error) {
     console.error(error);
     return null;
@@ -212,44 +124,17 @@ export async function getFoodById(
    UPDATE FOOD
 ========================= */
 
-export async function updateFood(
-  formData: FormData
-) {
+export async function updateFood(formData: FormData) {
   try {
-    const food_id =
-      formData.get("food_id");
-
-    const food_name =
-      formData.get("food_name");
-
-    const price =
-      formData.get("price");
-
-    const description =
-      formData.get("description");
-
-    const category =
-      formData.get("category");
-
-    await pool.query(
-      `
-      UPDATE foods
-      SET
-        food_name = $1,
-        price = $2,
-        description = $3,
-        category = $4
-      WHERE food_id = $5
-      `,
-      [
-        food_name,
-        price,
-        description,
-        category,
-        food_id,
-      ]
-    );
-
+    await prisma.foods.update({
+      where: { food_id: parseInt(formData.get("food_id") as string) },
+      data: {
+        food_name: formData.get("food_name") as string,
+        price: parseFloat(formData.get("price") as string),
+        description: formData.get("description") as string,
+        category: formData.get("category") as string,
+      },
+    });
     revalidatePath("/");
   } catch (error) {
     console.error(error);

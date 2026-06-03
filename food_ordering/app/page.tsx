@@ -8,10 +8,10 @@ export default async function Home() {
   return (
     <>
       <Navbar />
-
-      <h1>Welcome To Food Ordering System</h1>
-
-      <FoodList foods={foods} />
+      <div className="home-container">
+        <h1 className="home-title">Welcome, Sabithra 👋</h1>
+        <FoodList foods={foods} />
+      </div>
     </>
   );
 }

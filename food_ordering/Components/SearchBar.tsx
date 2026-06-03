@@ -3,18 +3,13 @@ interface Props {
   setSearch: (value: string) => void;
 }
 
-export default function SearchBar({
-  search,
-  setSearch,
-}: Props) {
+export default function SearchBar({ search, setSearch }: Props) {
   return (
     <input
       type="text"
-      placeholder="Search Food"
+      placeholder="🔍 Search food..."
       value={search}
-      onChange={(e) =>
-        setSearch(e.target.value)
-      }
+      onChange={(e) => setSearch(e.target.value)}
     />
   );
 }
