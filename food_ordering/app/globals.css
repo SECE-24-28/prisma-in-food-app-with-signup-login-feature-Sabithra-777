@@ -313,7 +313,23 @@ body {
 
 .login-hint {
   text-align: center;
-  font-size: 0.82rem;
-  color: #aaa;
+  font-size: 0.88rem;
+  color: #888;
   margin-top: 14px;
+}
+
+.signup-link {
+  color: #e44d26;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.signup-link:hover {
+  text-decoration: underline;
+}
+
+.success-msg {
+  color: green;
+  font-size: 0.88rem;
+  margin-bottom: 10px;
 }

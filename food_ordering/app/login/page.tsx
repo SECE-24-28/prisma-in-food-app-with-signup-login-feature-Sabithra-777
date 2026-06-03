@@ -2,20 +2,23 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { loginUser } from "@/app/actions/userActions";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (username === "sabithra" && password === "sabithra123") {
-      localStorage.setItem("loggedIn", "true");
-      router.push("/");
+    const formData = new FormData(e.currentTarget);
+    const result = await loginUser(formData);
+    if (result.error) {
+      setError(result.error);
     } else {
-      setError("Invalid username or password");
+      localStorage.setItem("loggedIn", "true");
+      localStorage.setItem("username", result.username!);
+      router.push("/");
     }
   };
 
@@ -27,28 +30,18 @@ export default function LoginPage() {
         <form onSubmit={handleLogin} className="login-form">
           <div className="form-group">
             <label>Username</label>
-            <input
-              type="text"
-              placeholder="Enter username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
+            <input type="text" name="username" placeholder="Enter username" required />
           </div>
           <div className="form-group">
             <label>Password</label>
-            <input
-              type="password"
-              placeholder="Enter password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <input type="password" name="password" placeholder="Enter password" required />
           </div>
           {error && <p className="error-msg">{error}</p>}
           <button type="submit" className="login-btn">Login</button>
         </form>
-        <p className="login-hint">Use: sabithra / sabithra123</p>
+        <p className="login-hint">
+          Don&apos;t have an account? <Link href="/signup" className="signup-link">Sign up</Link>
+        </p>
       </div>
     </div>
   );

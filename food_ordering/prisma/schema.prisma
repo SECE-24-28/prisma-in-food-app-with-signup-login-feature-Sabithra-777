@@ -13,3 +13,9 @@ model foods {
   description String
   category    String
 }
+
+model users {
+  user_id   Int    @id @default(autoincrement())
+  username  String @unique
+  password  String
+}
